@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:1E3A8A,100:4F46E5&height=170&section=header&text=Chest%20X-Ray%20Pneumonia%20Detection&fontSize=34&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=MSc%20Thesis%20%E2%80%A2%20Transfer%20Learning%20%26%20Data%20Augmentation%20Benchmark&descAlignY=62&descSize=16" width="100%" alt="Chest X-Ray Pneumonia Detection Banner" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:1E3A8A,100:4F46E5&height=170&section=header&text=Chest%20X-Ray%20Pneumonia%20Detection&fontSize=34&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=MSc%20Thesis%20%E2%80%A2%20Transfer%20Learning%20and%20Data%20Augmentation%20Benchmark&descAlignY=62&descSize=16" width="100%" alt="Chest X-Ray Pneumonia Detection Banner" />
 
 <a href="https://github.com/Ayushkumr1/Thesis-project">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1000&color=818CF8&center=true&vCenter=true&width=660&lines=5+Pretrained+CNNs+Benchmarked+Across+12+Notebooks;ResNet50+%C2%B7+EfficientNetB0+%C2%B7+VGG16+%C2%B7+InceptionV3+%C2%B7+DenseNet121;MSc+in+Data+Analytics+Thesis+%E2%80%A2+National+College+of+Ireland" alt="Typing SVG" />
