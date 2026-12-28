@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/Experiments-12%20Notebooks-6E40C9?style=flat-square" alt="12 Notebooks" />
   <img src="https://img.shields.io/badge/Images-5,863%20X--Rays-1F6FEB?style=flat-square" alt="5,863 images" />
   <a href="https://norma.ncirl.ie/id/eprint/7556"><img src="https://img.shields.io/badge/Published%20Paper-NORMA%20%40%20NCI-238636?style=flat-square&logo=googlescholar&logoColor=white" alt="Published Paper" /></a>
+  <a href="https://ayushkumr1.github.io/Thesis-project/"><img src="https://img.shields.io/badge/Live%20Interactive%20Demo-GitHub%20Pages-238636?style=flat-square&logo=githubpages&logoColor=white" alt="Live Interactive Demo" /></a>
 </p>
 
 </div>
