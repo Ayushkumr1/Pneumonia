@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chest X-Ray Pneumonia Classification | MSc Thesis Case Study</title>
+  <meta name="description" content="MSc Data Analytics thesis comparing 5 pretrained CNN architectures (ResNet50, EfficientNetB0, VGG16, InceptionV3, DenseNet121) across 12 experiments for pediatric chest X-ray pneumonia detection." />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --bg:#071217; --surface:#0e1d24; --surface-2:#142832; --border:rgba(45,212,191,.18); --text:#ecfeff; --muted:#90b0ba; --accent:#2dd4bf; --accent-2:#818cf8; --warn:#f59e0b; --radius:14px; }
+    [data-theme="light"] { --bg:#f4faf9; --surface:#ffffff; --surface-2:#e6f4f2; --border:rgba(13,148,136,.18); --text:#0f172a; --muted:#475569; --accent:#0d9488; --accent-2:#4f46e5; }
+    *{box-sizing:border-box;margin:0;padding:0} html{scroll-behavior:smooth}
+    body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 15% 0%,rgba(45,212,191,.10),transparent 42%),var(--bg);color:var(--text);line-height:1.6}
+    a{color:var(--accent);text-decoration:none}.container{max-width:1180px;margin:0 auto;padding:0 20px}
+    nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;max-width:1180px;margin:0 auto}
+    .nav-links{display:flex;gap:16px;font-size:.88rem}.nav-links a{color:var(--muted)}.nav-links a:hover{color:var(--accent)}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;font-size:.85rem;cursor:pointer;transition:.2s}
+    .btn:hover{border-color:var(--accent);transform:translateY(-1px)}.btn-primary{background:linear-gradient(135deg,#0d9488,#4f46e5);border:none;color:#fff}
+    header.hero{padding:56px 0 32px}.pill{font-size:.77rem;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--accent);display:inline-block;margin:0 6px 8px 0}
+    h1{font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:14px}
+    h1 span{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .subtitle{max-width:740px;color:var(--muted);font-size:1.05rem;margin-bottom:22px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:28px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+    .kpi .label{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.kpi .value{font-size:1.9rem;font-weight:800;margin:4px 0}.kpi .sub{font-size:.82rem;color:var(--accent)}
+    section{padding:38px 0}.section-head{margin-bottom:18px}.section-head h2{font-size:1.58rem;margin-bottom:5px}.section-head p{color:var(--muted);max-width:740px}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .chart-wrap{position:relative;height:270px}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted);font-size:.76rem;text-transform:uppercase}
+    .arch-card{cursor:pointer;transition:.2s}.arch-card:hover,.arch-card.active{border-color:var(--accent);background:var(--surface-2)}
+    .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+    .control-group{display:flex;flex-direction:column;gap:4px;font-size:.83rem;color:var(--muted)}
+    input[type="range"]{accent-color:var(--accent);width:170px}
+    canvas#augCanvas{width:100%;max-width:280px;height:240px;border-radius:10px;border:1px solid var(--border);background:#09151c;display:block}
+    .notice{font-size:.82rem;color:var(--warn);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);padding:10px 14px;border-radius:10px;margin-top:12px}
+    footer{border-top:1px solid var(--border);padding:26px 0 38px;color:var(--muted);font-size:.88rem;margin-top:24px}
+    @media(max-width:720px){.nav-links{display:none}}
+  </style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <strong>🫁 Chest X-Ray · MSc Thesis</strong>
+  <div class="nav-links"><a href="#matrix">Experiments</a><a href="#architectures">5 CNNs</a><a href="#aug">Augmentation Lab</a><a href="#impact">Clinical Impact</a></div>
+  <div style="display:flex;gap:8px;"><button class="btn" id="themeBtn">☀/🌙</button><a class="btn btn-primary" href="https://norma.ncirl.ie/id/eprint/7556" target="_blank" rel="noopener">NORMA Paper ↗</a></div>
+</div></nav>
+
+<main class="container">
+  <header class="hero">
+    <div><span class="pill">MSc Thesis · NCI</span><span class="pill">Published on NORMA</span><span class="pill">Transfer Learning</span><span class="pill">TensorFlow 2.12</span></div>
+    <h1>Pediatric <span>Pneumonia Detection</span> with Transfer Learning</h1>
+    <p class="subtitle">Controlled study across 5,863 labeled chest X-rays evaluating 5 pretrained CNN backbones (ResNet50, EfficientNetB0, VGG16, InceptionV3, DenseNet121) across 12 reproducible notebooks comparing baseline vs. data-augmented training.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn btn-primary" href="https://norma.ncirl.ie/id/eprint/7556" target="_blank" rel="noopener">Read Published Thesis (NORMA 7556) ↗</a>
+      <a class="btn" href="https://github.com/Ayushkumr1/Thesis-project" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      <a class="btn" href="#aug">Try Augmentation Lab</a>
+    </div>
+    <div class="kpi-grid">
+      <div class="card kpi"><div class="label">Labeled Chest X-Rays</div><div class="value">5,863</div><div class="sub">NORMAL vs PNEUMONIA (180×180)</div></div>
+      <div class="card kpi"><div class="label">Pretrained CNNs</div><div class="value">5</div><div class="sub">Plus custom baseline CNN</div></div>
+      <div class="card kpi"><div class="label">Experiment Notebooks</div><div class="value">12</div><div class="sub">Phase 1 (no DA) &amp; Phase 2 (DA)</div></div>
+      <div class="card kpi"><div class="label">Batch Sizes Tested</div><div class="value">4 – 32</div><div class="sub">4, 8, 16, 32 (+ steps=100)</div></div>
+    </div>
+  </header>
+
+  <section id="matrix">
+    <div class="section-head"><h2>Interactive 12-Experiment Matrix</h2><p>Filter the repository's real Phase 1 (baseline) and Phase 2 (data-augmented) experiment notebooks by phase or batch size.</p></div>
+    <div class="controls">
+      <button class="btn btn-primary" data-phase="all">All (12)</button>
+      <button class="btn" data-phase="Phase 1">Phase 1 · Baseline (7)</button>
+      <button class="btn" data-phase="Phase 2">Phase 2 · Data Aug (5)</button>
+      <select id="batchFilter" class="btn"><option value="all">All Batch Sizes</option><option value="4">Batch 4</option><option value="8">Batch 8</option><option value="16">Batch 16</option><option value="32">Batch 32</option></select>
+    </div>
+    <div class="grid-2">
+      <div class="card" style="overflow-x:auto;">
+        <table><thead><tr><th>Notebook</th><th>Phase</th><th>Batch</th><th>Steps/Epoch</th></tr></thead><tbody id="expBody"></tbody></table>
+      </div>
+      <div class="card"><h3 style="margin-bottom:8px;">Experiment Coverage by Batch Size</h3><div class="chart-wrap"><canvas id="expChart"></canvas></div>
+        <div class="notice"><strong>Metric Transparency:</strong> Exact per-notebook Accuracy, Precision &amp; Recall outputs live inside the full 3–5 MB notebooks and published NORMA thesis (<a href="https://norma.ncirl.ie/id/eprint/7556" target="_blank" rel="noopener">eprint 7556</a>) — no synthetic scores are substituted here.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architectures">
+    <div class="section-head"><h2>5 Pretrained CNN Architectures Compared</h2><p>Click any backbone to inspect why it fits medical imaging classification and its practical trade-offs.</p></div>
+    <div class="grid-3" id="archGrid"></div>
+    <div class="card" id="archDetail" style="margin-top:16px;"></div>
+  </section>
+
+  <section id="aug">
+    <div class="section-head"><h2>Interactive Data Augmentation Lab</h2><p>Adjust the exact <code>ImageDataGenerator</code> parameters used in Phase 2 of the thesis to preview how synthetic chest X-ray variation reduces overfitting.</p></div>
+    <div class="card grid-2" style="align-items:center;">
+      <div style="display:flex;justify-content:center;"><canvas id="augCanvas" width="280" height="240"></canvas></div>
+      <div>
+        <div class="control-group" style="margin-bottom:10px;"><label>Rotation: <strong id="rotV">0°</strong> (repo max: 20°)</label><input type="range" id="rot" min="-20" max="20" value="0" /></div>
+        <div class="control-group" style="margin-bottom:10px;"><label>Zoom: <strong id="zoomV">1.00×</strong> (repo range: ±20%)</label><input type="range" id="zoom" min="80" max="120" value="100" /></div>
+        <div class="control-group" style="margin-bottom:10px;"><label>Shift X: <strong id="sxV">0%</strong> (repo max: ±10%)</label><input type="range" id="sx" min="-10" max="10" value="0" /></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <label class="btn"><input type="checkbox" id="flip" /> Horizontal Flip</label>
+          <button class="btn" id="randAug">Random Phase 2 Sample</button>
+          <button class="btn" id="resetAug">Reset</button>
+        </div>
+        <div class="notice"><strong>Illustration Note:</strong> Draws a stylized synthetic chest radiograph to visualize the exact augmentation transforms (<code>rotation_range=20</code>, <code>shift=0.1</code>, <code>zoom=0.2</code>, <code>horizontal_flip=True</code>).</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="impact">
+    <div class="section-head"><h2>Clinical &amp; Market Impact</h2><p>Why pediatric pneumonia screening AI matters — and why human-in-the-loop deployment is mandatory in healthcare.</p></div>
+    <div class="grid-3">
+      <div class="card"><h3>Faster Radiology Triage</h3><p style="color:var(--muted);margin-top:6px;">Flags high-risk pediatric X-rays to the top of the reading queue so urgent pneumonia cases reach radiologists first.</p></div>
+      <div class="card"><h3>Rural &amp; Low-Resource Clinics</h3><p style="color:var(--muted);margin-top:6px;">Provides second-opinion screening support where specialist pediatric radiologists are scarce or overloaded.</p></div>
+      <div class="card"><h3>Recall-First Safety Design</h3><p style="color:var(--muted);margin-top:6px;">In medical screening, missed pneumonia (False Negative) is far costlier than an extra review (False Positive) — tracked via Precision &amp; Recall alongside Accuracy.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+  <span>MSc in Data Analytics Thesis · <a href="https://github.com/Ayushkumr1" target="_blank" rel="noopener">Ayush Kumar</a></span>
+  <span><a href="https://norma.ncirl.ie/id/eprint/7556" target="_blank" rel="noopener">NORMA Paper</a> · <a href="https://github.com/Ayushkumr1/Thesis-project" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a></span>
+</div></footer>
+
+<script>
+const root=document.documentElement;
+document.getElementById('themeBtn').onclick=()=>{root.setAttribute('data-theme',root.getAttribute('data-theme')==='dark'?'light':'dark');renderExpChart();};
+
+const exps=[
+  {n:'phase1-(batch 4).ipynb',p:'Phase 1',b:4,s:'Full epoch'},
+  {n:'phase1-(batch 4 steps 100).ipynb',p:'Phase 1',b:4,s:'100'},
+  {n:'phase1-(batch 8 ).ipynb',p:'Phase 1',b:8,s:'Full epoch'},
+  {n:'phase1-(batch 8 steps 100 ).ipynb',p:'Phase 1',b:8,s:'100'},
+  {n:'phase1-(batch 16).ipynb',p:'Phase 1',b:16,s:'Full epoch'},
+  {n:'phase1-(batch 16 steps 100).ipynb',p:'Phase 1',b:16,s:'100'},
+  {n:'phase1(batch= 32).ipynb',p:'Phase 1',b:32,s:'Full epoch'},
+  {n:'phase2(batch 4 DA).ipynb',p:'Phase 2',b:4,s:'Full epoch'},
+  {n:'phase2-(batch 4 steps 100 DA).ipynb',p:'Phase 2',b:4,s:'100'},
+  {n:'phase2-(batch 8  DA).ipynb',p:'Phase 2',b:8,s:'Full epoch'},
+  {n:'phase2-(batch 8 steps 100 DA).ipynb',p:'Phase 2',b:8,s:'100'},
+  {n:'phase2-(batch 8 steps 100 DA inc).ipynb',p:'Phase 2',b:8,s:'100 (inc)'}
+];
+let curPhase='all';
+function renderTable(){
+  const bf=document.getElementById('batchFilter').value;
+  const rows=exps.filter(e=>(curPhase==='all'||e.p===curPhase)&&(bf==='all'||String(e.b)===bf));
+  document.getElementById('expBody').innerHTML=rows.map(r=>`<tr><td><code>${r.n}</code></td><td>${r.p}</td><td>${r.b}</td><td>${r.s}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--muted)">No matching notebooks.</td></tr>';
+}
+document.querySelectorAll('[data-phase]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-phase]').forEach(b=>b.classList.remove('btn-primary'));btn.classList.add('btn-primary');curPhase=btn.dataset.phase;renderTable();});
+document.getElementById('batchFilter').onchange=renderTable;
+renderTable();
+
+let expChart;
+function renderExpChart(){
+  if(expChart)expChart.destroy();
+  const c=getComputedStyle(root).getPropertyValue('--muted').trim(), g=getComputedStyle(root).getPropertyValue('--border').trim();
+  expChart=new Chart(document.getElementById('expChart'),{type:'bar',data:{labels:['Batch 4','Batch 8','Batch 16','Batch 32'],datasets:[
+    {label:'Phase 1 (Baseline)',data:[2,2,2,1],backgroundColor:'#818cf8'},
+    {label:'Phase 2 (Augmented)',data:[2,3,0,0],backgroundColor:'#2dd4bf'}
+  ]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{color:c},grid:{display:false}},y:{stacked:true,ticks:{color:c,stepSize:1},grid:{color:g}}},plugins:{legend:{labels:{color:c}}}}});
+}
+renderExpChart();
+
+const archs=[
+  {name:'ResNet50',tag:'Residual Learning',desc:'Skip connections resolve vanishing gradients so 50-layer representations remain stable during fine-tuning on medical textures.'},
+  {name:'EfficientNetB0',tag:'Compound Scaling',desc:'Balances depth, width, and resolution efficiently — strong accuracy per FLOP for edge or lower-compute clinic hardware.'},
+  {name:'VGG16',tag:'Classic Sequential',desc:'Simple 3×3 stacked convolutions serve as a clean interpretable baseline, though heavier in parameter count.'},
+  {name:'InceptionV3',tag:'Multi-Scale Filters',desc:'Parallel 1×1, 3×3, and 5×5 kernels capture both fine lung infiltrates and broader lobe opacity patterns simultaneously.'},
+  {name:'DenseNet121',tag:'Dense Feature Reuse',desc:'Concatenates feature maps across layers so subtle low-level X-ray edges reach final classification directly — popular in CheXNet literature.'}
+];
+const archGrid=document.getElementById('archGrid'), archDetail=document.getElementById('archDetail');
+function selectArch(i){
+  document.querySelectorAll('.arch-card').forEach((el,idx)=>el.classList.toggle('active',idx===i));
+  const a=archs[i];
+  archDetail.innerHTML=`<h3>${a.name} <span class="pill" style="margin-left:8px;">${a.tag}</span></h3><p style="color:var(--muted);margin-top:8px;">${a.desc}</p>`;
+}
+archGrid.innerHTML=archs.map((a,i)=>`<div class="card arch-card" data-i="${i}"><h3>${a.name}</h3><div style="color:var(--accent);font-size:.82rem;margin-top:4px;">${a.tag}</div></div>`).join('');
+document.querySelectorAll('.arch-card').forEach(el=>el.onclick=()=>selectArch(+el.dataset.i));
+selectArch(0);
+
+// Augmentation Visualizer
+const ac=document.getElementById('augCanvas'), actx=ac.getContext('2d');
+function drawXray(){
+  const rot=+document.getElementById('rot').value, zoom=+document.getElementById('zoom').value/100, sx=+document.getElementById('sx').value, flip=document.getElementById('flip').checked;
+  document.getElementById('rotV').textContent=rot+'°';
+  document.getElementById('zoomV').textContent=zoom.toFixed(2)+'×';
+  document.getElementById('sxV').textContent=sx+'%';
+  actx.fillStyle='#061015'; actx.fillRect(0,0,ac.width,ac.height);
+  actx.save(); actx.translate(ac.width/2 + sx*2.5, ac.height/2); actx.rotate(rot*Math.PI/180); actx.scale(flip?-zoom:zoom, zoom);
+  // Stylized chest cavity + spine + lungs + subtle ribs
+  actx.strokeStyle='rgba(203,213,225,.28)'; actx.lineWidth=3;
+  actx.beginPath(); actx.ellipse(0,6,78,88,0,0,Math.PI*2); actx.stroke();
+  actx.fillStyle='rgba(45,212,191,.22)';
+  actx.beginPath(); actx.ellipse(-30,2,26,56,-0.15,0,Math.PI*2); actx.fill();
+  actx.beginPath(); actx.ellipse(30,2,26,56,0.15,0,Math.PI*2); actx.fill();
+  actx.strokeStyle='rgba(226,232,240,.55)'; actx.lineWidth=6; actx.beginPath(); actx.moveTo(0,-72); actx.lineTo(0,78); actx.stroke();
+  // Simulated asymmetric opacity patch so horizontal flip is visibly obvious
+  actx.fillStyle='rgba(244,63,94,.42)'; actx.beginPath(); actx.ellipse(28,22,16,18,0.2,0,Math.PI*2); actx.fill();
+  actx.strokeStyle='rgba(226,232,240,.22)'; actx.lineWidth=2;
+  for(let y=-42;y<=42;y+=16){actx.beginPath();actx.arc(0,y+12,56,Math.PI*1.12,Math.PI*1.88);actx.stroke();}
+  actx.restore();
+}
+['rot','zoom','sx','flip'].forEach(id=>document.getElementById(id).addEventListener('input',drawXray));
+document.getElementById('randAug').onclick=()=>{document.getElementById('rot').value=Math.round((Math.random()*40)-20);document.getElementById('zoom').value=Math.round(80+Math.random()*40);document.getElementById('sx').value=Math.round((Math.random()*20)-10);document.getElementById('flip').checked=Math.random()>.5;drawXray();};
+document.getElementById('resetAug').onclick=()=>{document.getElementById('rot').value=0;document.getElementById('zoom').value=100;document.getElementById('sx').value=0;document.getElementById('flip').checked=false;drawXray();};
+drawXray();
+</script>
+</body>
+</html>
