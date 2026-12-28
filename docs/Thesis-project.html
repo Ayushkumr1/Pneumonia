@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pediatric Pneumonia Classification — MSc Thesis Supplement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --paper: #f7f8fa;
+      --white: #ffffff;
+      --ink: #141c24;
+      --muted: #4b5866;
+      --rule: #d5dce2;
+      --teal: #0f6e6e;
+      --tint: #ecf3f3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Public Sans", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    a { color: var(--teal); text-decoration: none; border-bottom: 1px solid rgba(15,110,110,.3); }
+    a:hover { border-bottom-color: var(--teal); }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .serif { font-family: "Newsreader", Georgia, serif; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Journal masthead */
+    header.masthead {
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+      padding: 44px 0 36px;
+    }
+    .meta-line { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    header h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      max-width: 24ch;
+      margin-bottom: 16px;
+    }
+    .abstract { max-width: 66ch; color: var(--muted); font-size: 1.03rem; margin-bottom: 22px; }
+    .action-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; font-size: 0.94rem; font-weight: 500; }
+    .action-row .primary-link {
+      background: var(--teal);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 3px;
+      border: 0;
+    }
+    .action-row .primary-link:hover { background: #0c5858; }
+
+    /* Two-column folio layout */
+    .folio {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 48px;
+      padding: 44px 0 60px;
+      align-items: start;
+    }
+    aside.toc { position: sticky; top: 28px; font-size: 0.9rem; }
+    aside.toc .toc-title { font-weight: 600; margin-bottom: 10px; color: var(--ink); }
+    aside.toc a { display: block; border: 0; color: var(--muted); padding: 5px 0; }
+    aside.toc a:hover { color: var(--teal); }
+    .fact-list { margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 10px; font-size: 0.86rem; }
+    .fact-list div span { display: block; color: var(--muted); font-size: 0.8rem; }
+    .fact-list div strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    article section { padding-bottom: 48px; margin-bottom: 48px; border-bottom: 1px solid var(--rule); }
+    article section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+    h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.7rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
+    }
+    p.prose { max-width: 68ch; color: var(--muted); margin-bottom: 20px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 7px 12px;
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--teal); }
+    button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; background: var(--white); border-top: 1px solid var(--ink); }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--rule); text-align: left; }
+    th { font-size: 0.83rem; font-weight: 600; color: var(--muted); }
+    td code { font-size: 0.84rem; color: var(--ink); }
+    .chart-box { height: 240px; margin-top: 24px; }
+    .note { margin-top: 14px; font-size: 0.88rem; color: var(--muted); background: var(--tint); border-left: 3px solid var(--teal); padding: 12px 14px; max-width: 68ch; }
+
+    /* Directory for 5 CNN backbones */
+    .arch-split { display: grid; grid-template-columns: 220px 1fr; border-top: 1px solid var(--ink); background: var(--white); }
+    .arch-list button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 13px 14px;
+      background: transparent;
+    }
+    .arch-list button.active { background: var(--tint); color: var(--teal); font-weight: 600; }
+    .arch-record { padding: 22px 24px; }
+    .arch-record h3 { font-family: "Newsreader", Georgia, serif; font-size: 1.4rem; font-weight: 500; margin-bottom: 4px; }
+    .arch-record .role { font-size: 0.88rem; color: var(--teal); margin-bottom: 12px; }
+    .arch-record p { color: var(--muted); max-width: 56ch; }
+
+    /* Augmentation lab */
+    .aug-grid { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; background: var(--white); border: 1px solid var(--rule); padding: 22px; }
+    canvas#augCanvas { width: 280px; height: 240px; display: block; background: #101820; border: 1px solid var(--rule); }
+    .ctrl { margin-bottom: 14px; }
+    .ctrl label { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; }
+    .ctrl strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--teal); }
+
+    .clinical-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .clinical-cols h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .clinical-cols p { font-size: 0.92rem; color: var(--muted); }
+
+    footer { border-top: 1px solid var(--rule); background: var(--white); padding: 26px 0 36px; font-size: 0.9rem; color: var(--muted); }
+    .foot-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+
+    @media (max-width: 860px) {
+      .folio { grid-template-columns: 1fr; gap: 28px; }
+      aside.toc { position: static; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
+      .arch-split, .aug-grid, .clinical-cols { grid-template-columns: 1fr; }
+      .arch-list { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+      .arch-list button { width: auto; border-bottom: 0; }
+      canvas#augCanvas { width: 100%; max-width: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="meta-line">MSc in Data Analytics thesis supplement, National College of Ireland</div>
+      <h1>Pediatric pneumonia classification from chest X-rays</h1>
+      <p class="abstract">Twelve controlled TensorFlow 2.12 experiments across 5,863 labeled radiographs comparing baseline convolutional networks and five pretrained backbones with and without geometric data augmentation.</p>
+      <div class="action-row">
+        <a class="primary-link" href="https://norma.ncirl.ie/id/eprint/7556" target="_blank" rel="noopener">Read thesis on NORMA</a>
+        <a href="https://github.com/Ayushkumr1/Thesis-project" target="_blank" rel="noopener">View source notebooks</a>
+        <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Author portfolio</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap folio">
+    <aside class="toc">
+      <div class="toc-title">Contents</div>
+      <a href="#ledger">Experimental ledger</a>
+      <a href="#backbones">Five CNN backbones</a>
+      <a href="#augmentation">Augmentation transforms</a>
+      <a href="#clinical">Clinical context</a>
+      <div class="fact-list">
+        <div><span>Labeled images</span><strong>5,863 (180 × 180)</strong></div>
+        <div><span>Pretrained backbones</span><strong>5 architectures</strong></div>
+        <div><span>Experiment notebooks</span><strong>12 runs</strong></div>
+        <div><span>Batch sizes</span><strong>4, 8, 16, 32</strong></div>
+      </div>
+    </aside>
+
+    <article>
+      <section id="ledger">
+        <h2>Experimental ledger</h2>
+        <p class="prose">Filter the twelve committed experiment notebooks by phase or batch size. Phase 1 trains without augmentation; Phase 2 introduces rotation, shifts, zoom, and horizontal flips through Keras ImageDataGenerator.</p>
+        <div class="controls">
+          <button type="button" class="active" data-phase="all">All runs (12)</button>
+          <button type="button" data-phase="Phase 1">Phase 1 baseline (7)</button>
+          <button type="button" data-phase="Phase 2">Phase 2 augmented (5)</button>
+          <select id="batchFilter" aria-label="Filter by batch size">
+            <option value="all">Any batch size</option>
+            <option value="4">Batch 4</option>
+            <option value="8">Batch 8</option>
+            <option value="16">Batch 16</option>
+            <option value="32">Batch 32</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Notebook</th><th>Phase</th><th>Batch</th><th>Steps per epoch</th></tr></thead>
+            <tbody id="expBody"></tbody>
+          </table>
+        </div>
+        <div class="chart-box"><canvas id="expChart"></canvas></div>
+        <div class="note">Exact per-notebook accuracy, precision, and recall values are preserved inside the 3–5 MB notebook outputs and the published thesis (<a href="https://norma.ncirl.ie/id/eprint/7556" target="_blank" rel="noopener">NORMA eprint 7556</a>). No estimated scores are inserted here.</div>
+      </section>
+
+      <section id="backbones">
+        <h2>Five pretrained backbones</h2>
+        <p class="prose">Select an architecture to review its structural inductive bias for binary chest radiograph classification.</p>
+        <div class="arch-split">
+          <div class="arch-list" id="archList" role="tablist"></div>
+          <div class="arch-record" id="archRecord"></div>
+        </div>
+      </section>
+
+      <section id="augmentation">
+        <h2>Phase 2 augmentation transforms</h2>
+        <p class="prose">Adjust the controls to preview the exact ImageDataGenerator parameter bounds used during Phase 2 training on a stylized chest radiograph diagram.</p>
+        <div class="aug-grid">
+          <canvas id="augCanvas" width="280" height="240" aria-label="Stylized chest radiograph showing rotation, zoom, shift, and flip"></canvas>
+          <div>
+            <div class="ctrl"><label for="rot"><span>Rotation (max ±20°)</span><strong id="rotV">0°</strong></label><input type="range" id="rot" min="-20" max="20" value="0" /></div>
+            <div class="ctrl"><label for="zoom"><span>Zoom (80–120%)</span><strong id="zoomV">1.00×</strong></label><input type="range" id="zoom" min="80" max="120" value="100" /></div>
+            <div class="ctrl"><label for="sx"><span>Horizontal shift (max ±10%)</span><strong id="sxV">0%</strong></label><input type="range" id="sx" min="-10" max="10" value="0" /></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;margin:14px 0;cursor:pointer;">
+              <input type="checkbox" id="flip" style="width:16px;height:16px;accent-color:var(--teal);" />
+              <span>Horizontal flip</span>
+            </label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="randAug">Random Phase 2 sample</button>
+              <button type="button" id="resetAug">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="clinical">
+        <h2>Clinical context and safety limits</h2>
+        <p class="prose">Automated classification is intended as triage and second-opinion support under clinician supervision, never as a standalone diagnosis.</p>
+        <div class="clinical-cols">
+          <div><h3>Queue prioritization</h3><p>Routes suspected pediatric pneumonia radiographs ahead of routine films so radiologists review urgent studies first.</p></div>
+          <div><h3>Resource-limited clinics</h3><p>Assists general practitioners where dedicated pediatric radiology coverage is scarce or delayed.</p></div>
+          <div><h3>Recall-first evaluation</h3><p>False negatives carry higher clinical risk than extra reviews, so precision and recall are tracked alongside overall accuracy.</p></div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>Ayush Kumar</span>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <a href="https://norma.ncirl.ie/id/eprint/7556" target="_blank" rel="noopener">NORMA paper</a>
+        <a href="https://github.com/Ayushkumr1/Thesis-project" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const exps = [
+      { n: 'phase1-(batch 4).ipynb', p: 'Phase 1', b: 4, s: 'Full epoch' },
+      { n: 'phase1-(batch 4 steps 100).ipynb', p: 'Phase 1', b: 4, s: '100' },
+      { n: 'phase1-(batch 8 ).ipynb', p: 'Phase 1', b: 8, s: 'Full epoch' },
+      { n: 'phase1-(batch 8 steps 100 ).ipynb', p: 'Phase 1', b: 8, s: '100' },
+      { n: 'phase1-(batch 16).ipynb', p: 'Phase 1', b: 16, s: 'Full epoch' },
+      { n: 'phase1-(batch 16 steps 100).ipynb', p: 'Phase 1', b: 16, s: '100' },
+      { n: 'phase1(batch= 32).ipynb', p: 'Phase 1', b: 32, s: 'Full epoch' },
+      { n: 'phase2(batch 4 DA).ipynb', p: 'Phase 2', b: 4, s: 'Full epoch' },
+      { n: 'phase2-(batch 4 steps 100 DA).ipynb', p: 'Phase 2', b: 4, s: '100' },
+      { n: 'phase2-(batch 8  DA).ipynb', p: 'Phase 2', b: 8, s: 'Full epoch' },
+      { n: 'phase2-(batch 8 steps 100 DA).ipynb', p: 'Phase 2', b: 8, s: '100' },
+      { n: 'phase2-(batch 8 steps 100 DA inc).ipynb', p: 'Phase 2', b: 8, s: '100 (incremental)' }
+    ];
+    let phase = 'all';
+    function renderTable() {
+      const bf = document.getElementById('batchFilter').value;
+      const rows = exps.filter(e => (phase === 'all' || e.p === phase) && (bf === 'all' || String(e.b) === bf));
+      document.getElementById('expBody').innerHTML = rows.length
+        ? rows.map(r => `<tr><td><code>${r.n}</code></td><td>${r.p}</td><td>${r.b}</td><td>${r.s}</td></tr>`).join('')
+        : '<tr><td colspan="4" style="color:var(--muted)">No notebooks match the selected filter.</td></tr>';
+    }
+    document.querySelectorAll('[data-phase]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-phase]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        phase = btn.dataset.phase;
+        renderTable();
+      });
+    });
+    document.getElementById('batchFilter').addEventListener('change', renderTable);
+    renderTable();
+
+    new Chart(document.getElementById('expChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Batch 4', 'Batch 8', 'Batch 16', 'Batch 32'],
+        datasets: [
+          { label: 'Phase 1 baseline', data: [2, 2, 2, 1], backgroundColor: '#4b5866' },
+          { label: 'Phase 2 augmented', data: [2, 3, 0, 0], backgroundColor: '#0f6e6e' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { x: { stacked: true, ticks: { color: '#4b5866' }, grid: { display: false } }, y: { stacked: true, ticks: { color: '#4b5866', stepSize: 1 }, grid: { color: '#d5dce2' } } },
+        plugins: { legend: { position: 'bottom', labels: { color: '#4b5866' } } }
+      }
+    });
+
+    const archs = [
+      { name: 'ResNet50', role: 'Residual skip connections', desc: 'Additive identity shortcuts prevent vanishing gradients across 50 layers, stabilizing fine-tuning on subtle lung texture differences.' },
+      { name: 'EfficientNetB0', role: 'Compound scaling', desc: 'Balances network depth, width, and resolution together for strong accuracy per compute budget on smaller clinic GPUs.' },
+      { name: 'VGG16', role: 'Sequential 3×3 baseline', desc: 'A straightforward stack of small convolutional filters offering a clear reference baseline against deeper residual models, at higher parameter cost.' },
+      { name: 'InceptionV3', role: 'Multi-scale kernels', desc: 'Parallel 1×1, 3×3, and 5×5 convolutions detect both localized infiltrates and broader lobe opacity inside the same layer.' },
+      { name: 'DenseNet121', role: 'Dense feature reuse', desc: 'Concatenates earlier feature maps directly with deeper layers so low-level radiograph edges remain accessible near the classifier head.' }
+    ];
+    document.getElementById('archList').innerHTML = archs.map((a, i) => `<button type="button" role="tab" data-i="${i}">${a.name}</button>`).join('');
+    function selectArch(i) {
+      document.querySelectorAll('#archList button').forEach((b, idx) => b.classList.toggle('active', idx === i));
+      const a = archs[i];
+      document.getElementById('archRecord').innerHTML = `<h3>${a.name}</h3><div class="role">${a.role}</div><p>${a.desc}</p>`;
+    }
+    document.querySelectorAll('#archList button').forEach(b => b.addEventListener('click', () => selectArch(Number(b.dataset.i))));
+    selectArch(0);
+
+    const ac = document.getElementById('augCanvas'), actx = ac.getContext('2d');
+    function drawXray() {
+      const rot = Number(document.getElementById('rot').value);
+      const zoom = Number(document.getElementById('zoom').value) / 100;
+      const sx = Number(document.getElementById('sx').value);
+      const flip = document.getElementById('flip').checked;
+      document.getElementById('rotV').textContent = rot + '°';
+      document.getElementById('zoomV').textContent = zoom.toFixed(2) + '×';
+      document.getElementById('sxV').textContent = sx + '%';
+      actx.fillStyle = '#0e161d'; actx.fillRect(0, 0, ac.width, ac.height);
+      actx.save(); actx.translate(ac.width / 2 + sx * 2.5, ac.height / 2); actx.rotate(rot * Math.PI / 180); actx.scale(flip ? -zoom : zoom, zoom);
+      actx.strokeStyle = 'rgba(213,220,226,0.3)'; actx.lineWidth = 3;
+      actx.beginPath(); actx.ellipse(0, 6, 76, 86, 0, 0, Math.PI * 2); actx.stroke();
+      actx.fillStyle = 'rgba(15,110,110,0.35)';
+      actx.beginPath(); actx.ellipse(-28, 2, 25, 54, -0.14, 0, Math.PI * 2); actx.fill();
+      actx.beginPath(); actx.ellipse(28, 2, 25, 54, 0.14, 0, Math.PI * 2); actx.fill();
+      actx.strokeStyle = 'rgba(232,238,242,0.58)'; actx.lineWidth = 5;
+      actx.beginPath(); actx.moveTo(0, -70); actx.lineTo(0, 74); actx.stroke();
+      actx.fillStyle = 'rgba(185,78,56,0.55)';
+      actx.beginPath(); actx.ellipse(27, 20, 15, 17, 0.2, 0, Math.PI * 2); actx.fill();
+      actx.strokeStyle = 'rgba(232,238,242,0.2)'; actx.lineWidth = 1.8;
+      for (let y = -40; y <= 40; y += 16) { actx.beginPath(); actx.arc(0, y + 12, 54, Math.PI * 1.12, Math.PI * 1.88); actx.stroke(); }
+      actx.restore();
+    }
+    ['rot', 'zoom', 'sx', 'flip'].forEach(id => document.getElementById(id).addEventListener('input', drawXray));
+    document.getElementById('randAug').addEventListener('click', () => {
+      document.getElementById('rot').value = Math.round(Math.random() * 40 - 20);
+      document.getElementById('zoom').value = Math.round(80 + Math.random() * 40);
+      document.getElementById('sx').value = Math.round(Math.random() * 20 - 10);
+      document.getElementById('flip').checked = Math.random() > 0.5;
+      drawXray();
+    });
+    document.getElementById('resetAug').addEventListener('click', () => {
+      document.getElementById('rot').value = 0; document.getElementById('zoom').value = 100;
+      document.getElementById('sx').value = 0; document.getElementById('flip').checked = false; drawXray();
+    });
+    drawXray();
+  </script>
+</body>
+</html>
